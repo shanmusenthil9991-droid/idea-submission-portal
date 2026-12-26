@@ -26,6 +26,8 @@ const AUTHORIZED_EMAILS = [
   'tharans.ad25@bitsathy.ac.in',
   'vedhamoorthim.ec24@bitsathy.ac.in',
   'yashwanthr.ec24@bitsathy.ac.in',
+  'lakshaanpm.al24@bitsathy.ac.in',
+  'mounisaat.it25@bitsathy.ac.in',
 ];
 
 module.exports = AUTHORIZED_EMAILS;
