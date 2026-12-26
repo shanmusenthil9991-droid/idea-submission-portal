@@ -55,13 +55,12 @@ exports.login = async (req, res, next) => {
 };
 
 exports.logout = (req, res) => {
-  const isProd = process.env.NODE_ENV === 'production';
-  res.clearCookie('adminToken', {
-    path: '/',
-    httpOnly: true,
-    sameSite: isProd ? 'none' : 'lax',
-    secure: isProd,
-  });
+  const opts = {
+    ...getCookieOptions(0),
+    expires: new Date(0),
+  };
+  res.cookie('adminToken', '', opts);
+  res.clearCookie('adminToken', opts);
   res.json({ message: 'Admin logged out successfully.' });
 };
 

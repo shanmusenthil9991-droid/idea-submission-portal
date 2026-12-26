@@ -1,15 +1,19 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import PortalHeader from '../../components/PortalHeader';
 import { participantApi } from '../../services/api';
 
 export default function ParticipantLogin() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const loggedOutMsg = location.state?.loggedOut
+    ? 'You have been logged out successfully.'
+    : '';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -58,6 +62,7 @@ export default function ParticipantLogin() {
             </p>
           </div>
 
+          {loggedOutMsg && !error && <div className="alert alert-success">{loggedOutMsg}</div>}
           {error && <div className="alert alert-error">{error}</div>}
 
           <form onSubmit={handleSubmit}>

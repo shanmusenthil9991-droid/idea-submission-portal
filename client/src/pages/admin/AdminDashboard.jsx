@@ -91,8 +91,13 @@ export default function AdminDashboard() {
   }, [cooldown]);
 
   const handleLogout = async () => {
-    await adminApi.logout();
-    navigate('/admin/login', { replace: true });
+    try {
+      await adminApi.logout();
+    } catch {
+      // Proceed to login screen even if request fails
+    } finally {
+      navigate('/admin/login', { replace: true, state: { loggedOut: true } });
+    }
   };
 
   const handleGenerateOtp = async () => {

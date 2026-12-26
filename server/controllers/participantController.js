@@ -111,13 +111,12 @@ exports.login = async (req, res, next) => {
 };
 
 exports.logout = (req, res) => {
-  const isProd = process.env.NODE_ENV === 'production';
-  res.clearCookie('participantToken', {
-    path: '/',
-    httpOnly: true,
-    sameSite: isProd ? 'none' : 'lax',
-    secure: isProd,
-  });
+  const opts = {
+    ...getCookieOptions(0),
+    expires: new Date(0),
+  };
+  res.cookie('participantToken', '', opts);
+  res.clearCookie('participantToken', opts);
   res.json({ message: 'Logged out successfully.' });
 };
 
