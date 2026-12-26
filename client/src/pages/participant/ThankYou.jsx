@@ -12,7 +12,7 @@ export default function ThankYou() {
     participantApi
       .getSubmissionStatus()
       .then((res) => {
-        if (!res.data.hasSubmitted) {
+        if (!res.data.hasSubmitted && !res.data.ideaSubmissionExpired) {
           navigate('/participant/select-ps', { replace: true });
           return;
         }
@@ -55,8 +55,8 @@ export default function ThankYou() {
               width: 68,
               height: 68,
               borderRadius: '50%',
-              background: '#d1fae5',
-              color: '#059669',
+              background: status.hasSubmitted ? '#d1fae5' : '#fef3c7',
+              color: status.hasSubmitted ? '#059669' : '#d97706',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -65,12 +65,15 @@ export default function ThankYou() {
               marginBottom: 16,
             }}
           >
-            ✓
+            {status.hasSubmitted ? '✓' : '⏱'}
           </div>
-          <h1 style={{ fontSize: '2.1rem', color: '#0f172a', marginBottom: 10 }}>THANK YOU!</h1>
+          <h1 style={{ fontSize: '2.1rem', color: '#0f172a', marginBottom: 10 }}>
+            {status.hasSubmitted ? 'THANK YOU!' : 'THANK YOU FOR PARTICIPATING!'}
+          </h1>
           <p style={{ color: '#475569', fontSize: '1rem', marginBottom: 24 }}>
-            Your idea has been submitted successfully. Thank you for participating in the Full Stack
-            Software Development Community Idea Submission Event.
+            {status.hasSubmitted
+              ? 'Your idea has been submitted successfully. Thank you for participating in the Full Stack Software Development Community Idea Submission Event.'
+              : 'Your 5-minute idea submission window has ended. Thank you for participating in the Full Stack Software Development Community Idea Submission Event.'}
           </p>
 
           <div
@@ -94,7 +97,9 @@ export default function ThankYou() {
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
               <span style={{ color: '#64748b', fontWeight: 600 }}>Submission Status</span>
-              <span className="badge badge-success">{status.submissionStatus}</span>
+              <span className={`badge ${status.hasSubmitted ? 'badge-success' : 'badge-warning'}`}>
+                {status.submissionStatus}
+              </span>
             </div>
           </div>
 

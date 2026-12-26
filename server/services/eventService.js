@@ -1,5 +1,7 @@
 const Event = require('../models/Event');
 const Selection = require('../models/Selection');
+const Submission = require('../models/Submission');
+const { SUBMISSION_DURATION_MS } = require('../utils/constants');
 
 /**
  * Retrieves the singleton Event document, creating one if missing.
@@ -40,11 +42,31 @@ async function syncParticipantTimers(participant) {
 
   let ideaUnlockRemainingSeconds = 0;
   let isIdeaUnlocked = false;
+  let ideaSubmissionRemainingSeconds = 0;
+  let ideaSubmissionExpired = Boolean(participant.ideaSubmissionExpired);
+
   if (selection && participant.ideaUnlockAt) {
     const unlockDiffMs = participant.ideaUnlockAt.getTime() - now.getTime();
     if (unlockDiffMs <= 0) {
       isIdeaUnlocked = true;
       ideaUnlockRemainingSeconds = 0;
+
+      const submissionDeadline =
+        participant.ideaSubmissionDeadlineAt ||
+        new Date(participant.ideaUnlockAt.getTime() + SUBMISSION_DURATION_MS);
+      const subDiffMs = submissionDeadline.getTime() - now.getTime();
+
+      if (subDiffMs <= 0) {
+        ideaSubmissionRemainingSeconds = 0;
+        const existingSub = await Submission.findOne({ participantId: participant._id }).lean();
+        if (!existingSub && !participant.ideaSubmissionExpired) {
+          participant.ideaSubmissionExpired = true;
+          await participant.save();
+          ideaSubmissionExpired = true;
+        }
+      } else {
+        ideaSubmissionRemainingSeconds = Math.ceil(subDiffMs / 1000);
+      }
     } else {
       ideaUnlockRemainingSeconds = Math.ceil(unlockDiffMs / 1000);
     }
@@ -58,6 +80,8 @@ async function syncParticipantTimers(participant) {
     selectionRemainingSeconds,
     isIdeaUnlocked,
     ideaUnlockRemainingSeconds,
+    ideaSubmissionRemainingSeconds,
+    ideaSubmissionExpired,
   };
 }
 

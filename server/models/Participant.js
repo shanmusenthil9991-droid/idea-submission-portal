@@ -54,6 +54,14 @@ const participantSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    ideaSubmissionDeadlineAt: {
+      type: Date,
+      default: null,
+    },
+    ideaSubmissionExpired: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     collection: 'Participants',

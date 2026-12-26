@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PortalHeader from '../../components/PortalHeader';
+import CountdownTimer from '../../components/CountdownTimer';
 import { participantApi } from '../../services/api';
 
 export default function IdeaSubmission() {
@@ -8,6 +9,7 @@ export default function IdeaSubmission() {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState(null);
   const [ps, setPs] = useState(null);
+  const [submissionRemainingSec, setSubmissionRemainingSec] = useState(0);
   const [form, setForm] = useState({
     ideaTitle: '',
     problemUnderstanding: '',
@@ -34,8 +36,13 @@ export default function IdeaSubmission() {
         navigate('/participant/prepare', { replace: true });
         return;
       }
+      if (data.ideaSubmissionExpired || data.ideaSubmissionRemainingSeconds <= 0) {
+        navigate('/participant/thank-you', { replace: true });
+        return;
+      }
       setProfile(profRes.data.participant);
       setPs(data.problemStatement);
+      setSubmissionRemainingSec(data.ideaSubmissionRemainingSeconds);
     } catch (err) {
       if (err.response?.status === 401 || err.response?.status === 403) {
         navigate('/participant/login', { replace: true });
@@ -81,6 +88,15 @@ export default function IdeaSubmission() {
     }
   };
 
+  const handleTimerExpire = useCallback(async () => {
+    try {
+      await participantApi.getSubmissionStatus();
+    } catch {
+      // ignore
+    }
+    navigate('/participant/thank-you', { replace: true });
+  }, [navigate]);
+
   const handleLogout = async () => {
     await participantApi.logout();
     navigate('/participant/login', { replace: true });
@@ -103,6 +119,13 @@ export default function IdeaSubmission() {
         roleLabel="Participant"
         userLabel={`${profile.name} (${profile.email})`}
         onLogout={handleLogout}
+        extraRight={
+          <CountdownTimer
+            initialSeconds={submissionRemainingSec}
+            onExpire={handleTimerExpire}
+            label="Submission Time Left"
+          />
+        }
       />
 
       <main className="container animate-in" style={{ maxWidth: 920 }}>
@@ -143,11 +166,29 @@ export default function IdeaSubmission() {
         </div>
 
         <div className="card">
-          <h2 style={{ fontSize: '1.35rem', marginBottom: 6 }}>Submit Your Idea</h2>
-          <p style={{ color: '#475569', fontSize: '0.9rem', marginBottom: 18 }}>
-            You can submit only one idea for your selected Problem Statement. Once submitted, edits
-            are locked.
-          </p>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 12,
+              marginBottom: 8,
+            }}
+          >
+            <div>
+              <h2 style={{ fontSize: '1.35rem', marginBottom: 4 }}>Submit Your Idea</h2>
+              <p style={{ color: '#475569', fontSize: '0.9rem' }}>
+                Submit within 5 minutes. You can submit only one idea for your selected Problem
+                Statement.
+              </p>
+            </div>
+            <CountdownTimer
+              initialSeconds={submissionRemainingSec}
+              onExpire={handleTimerExpire}
+              label="Time Remaining"
+            />
+          </div>
 
           {error && <div className="alert alert-error">{error}</div>}
 

@@ -11,6 +11,7 @@ const { getJwtSecret } = require('../utils/crypto');
 const {
   SELECTION_DURATION_MS,
   PREPARATION_DURATION_MS,
+  SUBMISSION_DURATION_MS,
 } = require('../utils/constants');
 
 exports.login = async (req, res, next) => {
@@ -255,6 +256,10 @@ exports.selectProblemStatement = async (req, res, next) => {
 
     req.participant.selectedAt = now;
     req.participant.ideaUnlockAt = ideaUnlockAt;
+    req.participant.ideaSubmissionDeadlineAt = new Date(
+      ideaUnlockAt.getTime() + SUBMISSION_DURATION_MS
+    );
+    req.participant.ideaSubmissionExpired = false;
     await req.participant.save();
 
     res.status(201).json({
@@ -313,6 +318,8 @@ exports.getIdeaUnlockStatus = async (req, res, next) => {
       isIdeaUnlocked: timerState.isIdeaUnlocked,
       ideaUnlockRemainingSeconds: timerState.ideaUnlockRemainingSeconds,
       ideaUnlockAt: req.participant.ideaUnlockAt,
+      ideaSubmissionRemainingSeconds: timerState.ideaSubmissionRemainingSeconds,
+      ideaSubmissionExpired: timerState.ideaSubmissionExpired,
       hasSubmitted: Boolean(submission),
     });
   } catch (err) {
@@ -362,6 +369,12 @@ exports.submitIdea = async (req, res, next) => {
       });
     }
 
+    if (timerState.ideaSubmissionExpired || timerState.ideaSubmissionRemainingSeconds <= 0) {
+      return res.status(403).json({
+        message: 'Your 5-minute idea submission window has expired.',
+      });
+    }
+
     const existingSubmission = await Submission.findOne({ participantId: req.participant._id });
     if (existingSubmission) {
       return res.status(409).json({
@@ -393,10 +406,13 @@ exports.submitIdea = async (req, res, next) => {
 
 exports.getSubmissionStatus = async (req, res, next) => {
   try {
-    const [selection, submission] = await Promise.all([
-      Selection.findOne({ participantId: req.participant._id }),
+    const [timerState, submission] = await Promise.all([
+      syncParticipantTimers(req.participant),
       Submission.findOne({ participantId: req.participant._id }),
     ]);
+
+    const selection = timerState.selection;
+    const isExpired = Boolean(!submission && timerState.ideaSubmissionExpired);
 
     res.json({
       participantName: req.participant.name,
@@ -404,7 +420,12 @@ exports.getSubmissionStatus = async (req, res, next) => {
       selectedPsNumber: selection ? selection.psCode : null,
       selectedPsTitle: selection ? selection.psTitle : null,
       hasSubmitted: Boolean(submission),
-      submissionStatus: submission ? 'Submitted' : 'Pending',
+      ideaSubmissionExpired: isExpired,
+      submissionStatus: submission
+        ? 'Submitted'
+        : isExpired
+        ? 'Time Expired'
+        : 'Pending',
       submittedAt: submission ? submission.submittedAt : null,
     });
   } catch (err) {
