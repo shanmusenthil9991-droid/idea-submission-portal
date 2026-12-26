@@ -12,6 +12,7 @@ const selectionSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'ProblemStatement',
       required: true,
+      unique: true,
     },
     psNumber: {
       type: Number,

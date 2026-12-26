@@ -144,7 +144,9 @@ export default function ProblemSelection() {
               <span className="badge badge-purple" style={{ marginBottom: 8 }}>
                 Step 1 of 2 • Choose 1 Problem Statement
               </span>
-              <h1 style={{ fontSize: '1.6rem' }}>Problem Statement Selection (30 Items)</h1>
+              <h1 style={{ fontSize: '1.6rem' }}>
+                Problem Statement Selection ({problemStatements.length} Available)
+              </h1>
               <p style={{ color: '#475569', fontSize: '0.92rem', marginTop: 4 }}>
                 Select ONE Problem Statement within 10 minutes. Once selected, your choice is
                 permanently locked.
@@ -195,7 +197,9 @@ export default function ProblemSelection() {
               >
                 {categories.map((cat) => (
                   <option key={cat} value={cat}>
-                    {cat === 'ALL' ? 'All Categories (30)' : cat}
+                    {cat === 'ALL'
+                      ? `All Categories (${problemStatements.length})`
+                      : cat}
                   </option>
                 ))}
               </select>

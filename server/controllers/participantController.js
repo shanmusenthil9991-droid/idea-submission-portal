@@ -157,7 +157,13 @@ exports.getProfile = async (req, res, next) => {
 
 exports.getProblemStatements = async (req, res, next) => {
   try {
-    const problemStatements = await ProblemStatement.find().sort({ psNumber: 1 });
+    const takenSelections = await Selection.find().select('problemStatementId').lean();
+    const takenIds = takenSelections.map((s) => s.problemStatementId);
+
+    const problemStatements = await ProblemStatement.find({
+      _id: { $nin: takenIds },
+    }).sort({ psNumber: 1 });
+
     res.json({ problemStatements });
   } catch (err) {
     next(err);
@@ -198,17 +204,34 @@ exports.selectProblemStatement = async (req, res, next) => {
       return res.status(404).json({ message: 'Problem Statement not found.' });
     }
 
+    const alreadyTaken = await Selection.findOne({ problemStatementId: ps._id });
+    if (alreadyTaken) {
+      return res.status(409).json({
+        message: 'This Problem Statement has already been selected by another participant. Please choose another one.',
+      });
+    }
+
     const now = new Date();
     const ideaUnlockAt = new Date(now.getTime() + PREPARATION_DURATION_MS);
 
-    const selection = await Selection.create({
-      participantId: req.participant._id,
-      problemStatementId: ps._id,
-      psNumber: ps.psNumber,
-      psCode: ps.psCode,
-      psTitle: ps.title,
-      selectedAt: now,
-    });
+    let selection;
+    try {
+      selection = await Selection.create({
+        participantId: req.participant._id,
+        problemStatementId: ps._id,
+        psNumber: ps.psNumber,
+        psCode: ps.psCode,
+        psTitle: ps.title,
+        selectedAt: now,
+      });
+    } catch (createErr) {
+      if (createErr.code === 11000) {
+        return res.status(409).json({
+          message: 'This Problem Statement was just selected by another participant. Please choose another one.',
+        });
+      }
+      throw createErr;
+    }
 
     req.participant.selectedAt = now;
     req.participant.ideaUnlockAt = ideaUnlockAt;
