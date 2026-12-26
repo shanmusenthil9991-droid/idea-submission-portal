@@ -77,7 +77,6 @@ exports.login = async (req, res, next) => {
     }
 
     const now = new Date();
-    const selectionDeadlineAt = new Date(now.getTime() + SELECTION_DURATION_MS);
 
     participant.name = name.trim();
     participant.hasLoggedIn = true;
@@ -85,9 +84,11 @@ exports.login = async (req, res, next) => {
     participant.loggedInAt = now;
     participant.loggedOutAt = null;
     participant.otpUsedNumber = activeOtp.generationNumber;
-    participant.selectionStartedAt = now;
-    participant.selectionDeadlineAt = selectionDeadlineAt;
-    participant.selectionExpired = false;
+    if (!participant.selectionStartedAt) {
+      participant.selectionStartedAt = now;
+      participant.selectionDeadlineAt = new Date(now.getTime() + SELECTION_DURATION_MS);
+      participant.selectionExpired = false;
+    }
     await participant.save();
 
     const token = jwt.sign(
@@ -119,7 +120,11 @@ exports.logout = async (req, res) => {
       const decoded = jwt.verify(token, getJwtSecret());
       if (decoded?.role === 'participant' && decoded?.id) {
         await Participant.findByIdAndUpdate(decoded.id, {
-          $set: { isCurrentlyLoggedIn: false, loggedOutAt: new Date() },
+          $set: {
+            hasLoggedIn: false,
+            isCurrentlyLoggedIn: false,
+            loggedOutAt: new Date(),
+          },
         });
       }
     }
