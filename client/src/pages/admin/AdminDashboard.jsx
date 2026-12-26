@@ -390,10 +390,21 @@ export default function AdminDashboard() {
               <button
                 type="button"
                 className="btn btn-success"
-                onClick={() => handleEventAction(adminApi.startEvent)}
-                disabled={stats.eventStatus !== 'not_started' || actionBusy}
+                onClick={() => {
+                  if (stats.eventStatus === 'ended') {
+                    const ok = window.confirm(
+                      'Starting a new event after ending will reset all OTPs, PS selections, idea submissions, and participant logins to start fresh from the beginning. Continue?'
+                    );
+                    if (!ok) return;
+                  }
+                  handleEventAction(adminApi.startEvent);
+                }}
+                disabled={
+                  (stats.eventStatus !== 'not_started' && stats.eventStatus !== 'ended') ||
+                  actionBusy
+                }
               >
-                Start Event
+                {stats.eventStatus === 'ended' ? 'Start New Event (From First)' : 'Start Event'}
               </button>
               <button
                 type="button"

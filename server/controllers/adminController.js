@@ -476,14 +476,59 @@ exports.exportReports = async (req, res, next) => {
 exports.startEvent = async (req, res, next) => {
   try {
     const event = await getCurrentEvent();
-    if (event.status === 'ended') {
-      return res.status(400).json({ message: 'Event has already ended.' });
+    if (event.status === 'active') {
+      return res.status(400).json({ message: 'Event is already active.' });
     }
+    if (event.status === 'paused') {
+      return res.status(400).json({ message: 'Event is paused. Use Resume Event to continue.' });
+    }
+
+    const isRestartFromEnded = event.status === 'ended';
+
+    if (isRestartFromEnded) {
+      await Promise.all([
+        OTPGeneration.deleteMany({ eventId: event._id }),
+        Selection.deleteMany({}),
+        Submission.deleteMany({}),
+        Participant.updateMany(
+          {},
+          {
+            $set: {
+              name: '',
+              hasLoggedIn: false,
+              isCurrentlyLoggedIn: false,
+              loggedInAt: null,
+              loggedOutAt: null,
+              otpUsedNumber: null,
+              selectionStartedAt: null,
+              selectionDeadlineAt: null,
+              selectionExpired: false,
+              selectedAt: null,
+              ideaUnlockAt: null,
+              ideaSubmissionDeadlineAt: null,
+              ideaSubmissionExpired: false,
+            },
+          }
+        ),
+      ]);
+      event.otpGenerationCount = 0;
+      event.ideasReleased = false;
+      event.startedAt = new Date();
+      event.endedAt = null;
+    } else {
+      event.startedAt = event.startedAt || new Date();
+    }
+
     event.status = 'active';
-    event.startedAt = event.startedAt || new Date();
     event.pausedAt = null;
     await event.save();
-    res.json({ message: 'Event started successfully.', event });
+
+    res.json({
+      message: isRestartFromEnded
+        ? 'New event started fresh! All OTPs, selections, submissions, and participant logins have been reset.'
+        : 'Event started successfully.',
+      event,
+    });
   } catch (err) {
     next(err);
   }
@@ -528,7 +573,16 @@ exports.endEvent = async (req, res, next) => {
     event.status = 'ended';
     event.endedAt = new Date();
     await event.save();
-    res.json({ message: 'Event ended. No further selections or submissions will be accepted.', event });
+
+    await Promise.all([
+      OTPGeneration.updateMany({ eventId: event._id, isActive: true }, { $set: { isActive: false } }),
+      Participant.updateMany({}, { $set: { isCurrentlyLoggedIn: false } }),
+    ]);
+
+    res.json({
+      message: 'Event ended and completely stopped. No further logins, selections, or submissions will be accepted.',
+      event,
+    });
   } catch (err) {
     next(err);
   }
