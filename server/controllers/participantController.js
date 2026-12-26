@@ -263,7 +263,7 @@ exports.selectProblemStatement = async (req, res, next) => {
     await req.participant.save();
 
     res.status(201).json({
-      message: `${ps.psCode} selected permanently! Your 15-minute idea preparation timer has started.`,
+      message: `${ps.psCode} selected permanently! Your 10-minute idea preparation timer has started.`,
       selection,
       ideaUnlockAt,
       ideaUnlockRemainingSeconds: Math.ceil(PREPARATION_DURATION_MS / 1000),
@@ -365,13 +365,13 @@ exports.submitIdea = async (req, res, next) => {
 
     if (!timerState.isIdeaUnlocked) {
       return res.status(403).json({
-        message: `Idea submission is locked until the 15-minute preparation timer completes (${timerState.ideaUnlockRemainingSeconds}s remaining).`,
+        message: `Idea submission is locked until the 10-minute preparation timer completes (${timerState.ideaUnlockRemainingSeconds}s remaining).`,
       });
     }
 
     if (timerState.ideaSubmissionExpired || timerState.ideaSubmissionRemainingSeconds <= 0) {
       return res.status(403).json({
-        message: 'Your 5-minute idea submission window has expired.',
+        message: 'Your 10-minute idea submission window has expired.',
       });
     }
 

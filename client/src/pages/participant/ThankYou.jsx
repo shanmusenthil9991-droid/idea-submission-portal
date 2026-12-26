@@ -73,7 +73,7 @@ export default function ThankYou() {
           <p style={{ color: '#475569', fontSize: '1rem', marginBottom: 24 }}>
             {status.hasSubmitted
               ? 'Your idea has been submitted successfully. Thank you for participating in the Full Stack Software Development Community Idea Submission Event.'
-              : 'Your 5-minute idea submission window has ended. Thank you for participating in the Full Stack Software Development Community Idea Submission Event.'}
+              : 'Your 10-minute idea submission window has ended. Thank you for participating in the Full Stack Software Development Community Idea Submission Event.'}
           </p>
 
           <div

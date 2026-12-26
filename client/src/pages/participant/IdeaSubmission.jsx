@@ -179,7 +179,7 @@ export default function IdeaSubmission() {
             <div>
               <h2 style={{ fontSize: '1.35rem', marginBottom: 4 }}>Submit Your Idea</h2>
               <p style={{ color: '#475569', fontSize: '0.9rem' }}>
-                Submit within 5 minutes. You can submit only one idea for your selected Problem
+                Submit within 10 minutes. You can submit only one idea for your selected Problem
                 Statement.
               </p>
             </div>

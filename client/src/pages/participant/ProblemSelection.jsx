@@ -258,7 +258,7 @@ export default function ProblemSelection() {
             </h2>
             <p style={{ color: '#475569', fontSize: '0.92rem', marginBottom: 16 }}>
               Once confirmed, your Problem Statement selection is permanently locked and cannot be
-              changed. A 15-minute idea preparation timer will start immediately.
+              changed. A 10-minute idea preparation timer will start immediately.
             </p>
             <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
               <button

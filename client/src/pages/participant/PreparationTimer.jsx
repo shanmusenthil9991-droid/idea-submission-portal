@@ -121,7 +121,7 @@ export default function PreparationTimer() {
           </div>
 
           <p style={{ fontSize: '0.84rem', color: '#64748b', marginTop: 16 }}>
-            Use this 15-minute preparation window to structure your idea. You will be redirected
+            Use this 10-minute preparation window to structure your idea. You will be redirected
             automatically when the timer reaches 00:00.
           </p>
         </div>
