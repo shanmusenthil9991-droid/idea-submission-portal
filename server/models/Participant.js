@@ -18,7 +18,15 @@ const participantSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    isCurrentlyLoggedIn: {
+      type: Boolean,
+      default: false,
+    },
     loggedInAt: {
+      type: Date,
+      default: null,
+    },
+    loggedOutAt: {
       type: Date,
       default: null,
     },

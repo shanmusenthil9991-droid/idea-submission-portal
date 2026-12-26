@@ -503,9 +503,15 @@ export default function AdminDashboard() {
                       <td>{p.email}</td>
                       <td>{p.name || <span style={{ color: '#94a3b8' }}>-</span>}</td>
                       <td>
-                        <span className={`badge ${p.hasLoggedIn ? 'badge-success' : 'badge-slate'}`}>
-                          {p.hasLoggedIn ? 'Logged In' : 'Not Logged In'}
-                        </span>
+                        {p.hasLoggedIn ? (
+                          p.isCurrentlyLoggedIn === false ? (
+                            <span className="badge badge-warning">Logged Out</span>
+                          ) : (
+                            <span className="badge badge-success">Logged In</span>
+                          )
+                        ) : (
+                          <span className="badge badge-slate">Not Logged In</span>
+                        )}
                       </td>
                       <td>{p.otpUsedNumber ? `#${p.otpUsedNumber}` : '-'}</td>
                       <td>

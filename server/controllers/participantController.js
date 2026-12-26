@@ -81,7 +81,9 @@ exports.login = async (req, res, next) => {
 
     participant.name = name.trim();
     participant.hasLoggedIn = true;
+    participant.isCurrentlyLoggedIn = true;
     participant.loggedInAt = now;
+    participant.loggedOutAt = null;
     participant.otpUsedNumber = activeOtp.generationNumber;
     participant.selectionStartedAt = now;
     participant.selectionDeadlineAt = selectionDeadlineAt;
@@ -110,7 +112,21 @@ exports.login = async (req, res, next) => {
   }
 };
 
-exports.logout = (req, res) => {
+exports.logout = async (req, res) => {
+  try {
+    const token = req.cookies?.participantToken;
+    if (token) {
+      const decoded = jwt.verify(token, getJwtSecret());
+      if (decoded?.role === 'participant' && decoded?.id) {
+        await Participant.findByIdAndUpdate(decoded.id, {
+          $set: { isCurrentlyLoggedIn: false, loggedOutAt: new Date() },
+        });
+      }
+    }
+  } catch {
+    // Ignore invalid/expired token on logout
+  }
+
   const opts = {
     ...getCookieOptions(0),
     expires: new Date(0),
